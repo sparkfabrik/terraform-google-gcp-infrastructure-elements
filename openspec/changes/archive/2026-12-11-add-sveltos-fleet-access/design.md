@@ -20,9 +20,14 @@ The variable follows the `kyverno_firewall_rule` pattern: an object with `enable
 
 ### The caller's default kubernetes provider
 
-The module takes no provider configuration. The ClusterRoleBinding uses the caller's default `kubernetes` provider, which in the GKE infrastructure repositories already points at the project's cluster. A project with several clusters calls the module once per cluster with different providers, or binds the extra clusters outside the module.
+The module takes no provider configuration. The ClusterRoleBinding uses the caller's default `kubernetes` provider, which in the GKE infrastructure repositories already points at the project's cluster.
+
+### One instance per project
+
+The module runs once per project, as its log exclusions and SSL policies already require: they have fixed names, so a second instance in the same project collides with the first. The project IAM grant therefore has a single owner and gives connect access to every cluster in the project. In a project with several clusters, the extra clusters get their ClusterRoleBinding outside the module. A separate switch for the IAM grant was rejected: it would only help a project that runs the module more than once, which the module does not support.
 
 ## Risks
 
 - Adding the `kubernetes` provider requirement makes `terraform init` resolve that provider in every caller. Callers that already use `hashicorp/kubernetes` keep their locked version when it satisfies `>= 2.7`.
 - Enabling the feature without a default kubernetes provider fails at apply time, when the binding is created.
+- `roles/container.clusterViewer` is a project grant, so the fleet account can connect to every cluster in the project, not only the bound one. Without a ClusterRoleBinding it has no Kubernetes permissions there.

@@ -14,7 +14,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
-- Require the `hashicorp/kubernetes` provider `>= 2.7`.
+- Require the `hashicorp/kubernetes` provider `>= 2.7` in every caller, also with `sveltos_fleet_access` disabled, so `terraform init` adds it to the lock file.
 
 ## [0.3.0] - 2025-09-18
 

@@ -227,7 +227,7 @@ variable "k8s_log_exclusions" {
 # Sveltos fleet access
 ###########################
 variable "sveltos_fleet_access" {
-  description = "Grant a Sveltos fleet Google service account access to the GKE cluster of the caller's default kubernetes provider: roles/container.clusterViewer on the project, for the DNS endpoint, and cluster-admin inside the cluster. When 'enable' is true, 'service_account_email' must be a Google service account email."
+  description = "Grant a Sveltos fleet Google service account access to GKE. The module runs once per project, so roles/container.clusterViewer on the project gives the account connect access to the DNS endpoint of every cluster in the project, while the cluster-admin ClusterRoleBinding is created only in the cluster of the caller's default kubernetes provider. When 'enable' is true, 'service_account_email' must be a Google service account email. 'cluster_role_binding_name' must be a valid Kubernetes object name."
   type = object({
     enable                    = bool
     service_account_email     = optional(string)
@@ -237,7 +237,15 @@ variable "sveltos_fleet_access" {
     enable = false
   }
   validation {
-    condition     = var.sveltos_fleet_access.enable == false || can(regex("^[^@\\s]+@[^@\\s]+\\.iam\\.gserviceaccount\\.com$", var.sveltos_fleet_access.service_account_email))
+    condition     = var.sveltos_fleet_access.enable != null
+    error_message = "'enable' must be true or false, not null."
+  }
+  validation {
+    condition     = var.sveltos_fleet_access.enable != true || can(regex("^[^@\\s]+@[^@\\s]+\\.iam\\.gserviceaccount\\.com$", var.sveltos_fleet_access.service_account_email))
     error_message = "When 'enable' is true, 'service_account_email' must be a Google service account email (ending in .iam.gserviceaccount.com)."
+  }
+  validation {
+    condition     = can(regex("^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$", var.sveltos_fleet_access.cluster_role_binding_name))
+    error_message = "'cluster_role_binding_name' must be a valid Kubernetes object name: lowercase letters, digits, '-' and '.', starting and ending with a letter or digit."
   }
 }

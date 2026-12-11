@@ -2,6 +2,10 @@
 # controllers on a management cluster present through GCP Workload Identity to
 # manage this GKE cluster on its DNS endpoint, so the registration stores no
 # kubeconfig or token.
+#
+# Like the rest of this module it runs once per project: the project IAM grant
+# covers every cluster in the project, and the ClusterRoleBinding goes only to
+# the cluster of the caller's default kubernetes provider.
 
 locals {
   sveltos_fleet_access_enabled = var.sveltos_fleet_access.enable

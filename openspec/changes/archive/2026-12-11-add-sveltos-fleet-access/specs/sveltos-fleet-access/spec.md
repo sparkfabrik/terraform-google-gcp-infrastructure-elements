@@ -36,6 +36,20 @@ The module SHALL reject a `sveltos_fleet_access` with `enable = true` whose `ser
 
 ---
 
+### Requirement: Invalid settings are rejected at plan time
+
+The module SHALL reject `enable = null` and a `cluster_role_binding_name` that is not a valid Kubernetes object name.
+
+#### Scenario: Null enable
+
+- **WHEN** `sveltos_fleet_access = { enable = null, service_account_email = "sveltos-fleet@example-project.iam.gserviceaccount.com" }`
+- **THEN** validation SHALL fail on `sveltos_fleet_access`
+
+#### Scenario: Empty binding name
+
+- **WHEN** `sveltos_fleet_access = { enable = true, service_account_email = "sveltos-fleet@example-project.iam.gserviceaccount.com", cluster_role_binding_name = "" }`
+- **THEN** validation SHALL fail on `sveltos_fleet_access`
+
 ### Requirement: The binding name is exposed
 The module SHALL output `sveltos_fleet_cluster_role_binding_name`: the ClusterRoleBinding name when enabled, null otherwise.
 
