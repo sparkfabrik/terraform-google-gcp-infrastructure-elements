@@ -8,6 +8,10 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-11
+
+[Compare with previous version](https://github.com/sparkfabrik/terraform-google-gcp-infrastructure-elements/compare/0.5.0...0.6.0)
+
 ### Added
 
 - Add the opt-in `sveltos_fleet_access` variable, which grants a Sveltos fleet service account `roles/container.clusterViewer` on the project and `cluster-admin` in the cluster.
