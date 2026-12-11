@@ -222,3 +222,22 @@ variable "k8s_log_exclusions" {
     error_message = "Each k8s_log_exclusions entry must set both 'pod_label_key' and 'pod_label_value' together, or omit both."
   }
 }
+
+###########################
+# Sveltos fleet access
+###########################
+variable "sveltos_fleet_access" {
+  description = "Grant a Sveltos fleet Google service account access to the GKE cluster of the caller's default kubernetes provider: roles/container.clusterViewer on the project, for the DNS endpoint, and cluster-admin inside the cluster. When 'enable' is true, 'service_account_email' must be a Google service account email."
+  type = object({
+    enable                    = bool
+    service_account_email     = optional(string)
+    cluster_role_binding_name = optional(string, "sveltos-fleet-cluster-admin")
+  })
+  default = {
+    enable = false
+  }
+  validation {
+    condition     = var.sveltos_fleet_access.enable == false || can(regex("^[^@\\s]+@[^@\\s]+\\.iam\\.gserviceaccount\\.com$", var.sveltos_fleet_access.service_account_email))
+    error_message = "When 'enable' is true, 'service_account_email' must be a Google service account email (ending in .iam.gserviceaccount.com)."
+  }
+}
