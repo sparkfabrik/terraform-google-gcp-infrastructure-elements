@@ -5,12 +5,25 @@ terraform {
       source  = "hashicorp/google"
       version = ">= 4.0"
     }
+    kubernetes = {
+      source  = "hashicorp/kubernetes"
+      version = ">= 2.7"
+    }
   }
 }
 
 provider "google" {
   project = var.project_id
   region  = "us-central1"
+}
+
+data "google_client_config" "default" {}
+
+# The module creates the Sveltos fleet ClusterRoleBinding through this provider.
+provider "kubernetes" {
+  host                   = "https://${module.gke.endpoint}"
+  token                  = data.google_client_config.default.access_token
+  cluster_ca_certificate = base64decode(module.gke.ca_certificate)
 }
 
 module "gke" {
@@ -175,6 +188,13 @@ module "infrastructure_elements" {
     enable        = true
     network       = module.vpc.network_self_link
     source_ranges = [module.gke.master_ipv4_cidr_block]
+  }
+
+  # Sveltos fleet access: let a Sveltos management cluster manage this cluster
+  # through GCP Workload Identity.
+  sveltos_fleet_access = {
+    enable                = true
+    service_account_email = "sveltos-fleet@your-sveltos-project.iam.gserviceaccount.com"
   }
 
   # Structured Kubernetes log exclusions.

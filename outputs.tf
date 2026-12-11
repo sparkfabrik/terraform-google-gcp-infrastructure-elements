@@ -42,3 +42,8 @@ output "ssl_policy_restricted_tls_1_2_id" {
   description = "The ID of the SSL policy resource"
   value       = var.enable_ssl_policy ? google_compute_ssl_policy.restricted_tls_1_2[0].id : null
 }
+
+output "sveltos_fleet_cluster_role_binding_name" {
+  description = "The name of the ClusterRoleBinding that grants cluster-admin to the Sveltos fleet service account, or null when sveltos_fleet_access is disabled"
+  value       = local.sveltos_fleet_access_enabled ? kubernetes_cluster_role_binding_v1.sveltos_fleet_cluster_admin[0].metadata[0].name : null
+}
